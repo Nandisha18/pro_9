@@ -1,13 +1,14 @@
-
 pipeline {
     agent any
 
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "abh-app"
+        PYTHON = "C:\\Users\\student\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
     }
 
     stages {
+
         stage('1. Checkout Code') {
             steps {
                 checkout scm
@@ -16,7 +17,8 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-               bat 'C:\\Users\\student\\AppData\Local\\Programs\\Python\\Python312\\python.exe'
+                bat '"%PYTHON%" --version'
+                bat '"%PYTHON%" app.py'
             }
         }
 
@@ -29,13 +31,17 @@ pipeline {
         stage('4. Push Image to Registry') {
             steps {
                 bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                  }
+            }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available in the registry."
+        }
+
+        failure {
+            echo "Pipeline failed. Please check the console output."
         }
     }
 }
